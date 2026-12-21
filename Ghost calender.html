@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Haunted Calendar</title>
+<meta name="claude:search" content="Haunted Calendar is a horror-themed monthly calendar. You save friends’ birthdays, get spooky reminders and countdowns, and tap Indian and international holidays to read what makes them special. Dark purple, lavender and sky-blue gothic castle look with ghosts, bats and fog. Similar to a birthday reminder or festival calendar app.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Creepster&family=Lora:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--p:#6b21a8;--p2:#8b5cf6;--lav:#c4b5fd;--sky:#7dd3fc;--tx:#f5f3ff;--card:rgba(20,10,38,.84);color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{min-height:100vh;background:linear-gradient(#0a0712,#1a0b2e) fixed;color:var(--tx);font:16px/1.55 Lora,Georgia,serif;overflow-x:hidden}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;margin:0;font-weight:700}
+button,input,select,textarea{font:inherit;color:inherit}
+/* ---------- atmosphere ---------- */
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.moon{position:absolute;right:8%;top:6%;width:min(34vw,200px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff 0,#e9e3ff 45%,#b9a9ee 100%);box-shadow:0 0 80px 30px rgba(196,181,253,.35);opacity:.8}
+.castle{position:absolute;left:0;bottom:0;width:100%;height:46vh}
+.win{animation:flick 3s infinite steps(1)}
+.fog{position:absolute;left:-30%;width:160%;height:30vh;background:radial-gradient(ellipse at center,rgba(196,181,253,.16),transparent 65%);animation:drift 40s linear infinite alternate}
+.ghost{position:absolute;font-size:42px;opacity:.14;filter:blur(.5px);animation:float 14s ease-in-out infinite}
+.bat{position:absolute;left:-60px;width:34px;fill:#05020a;animation:fly 22s linear infinite}
+#flash{position:fixed;inset:0;z-index:60;background:#cfe9ff;opacity:0;pointer-events:none}
+#flash.go{animation:bolt 1.2s ease-out}
+.vig{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.6))}
+@keyframes flick{0%{opacity:1}30%{opacity:.5}55%{opacity:.9}80%{opacity:.4}}
+@keyframes drift{to{transform:translateX(18%)}}
+@keyframes float{50%{transform:translate(30px,-40px)}}
+@keyframes fly{0%{transform:translate(0,0)}25%{transform:translate(30vw,-40px)}50%{transform:translate(60vw,20px)}100%{transform:translate(115vw,-30px)}}
+@keyframes bolt{0%,30%{opacity:0}8%{opacity:.35}20%{opacity:.1}}
+@keyframes pulse{50%{box-shadow:0 0 14px var(--p2)}}
+@keyframes glow{50%{text-shadow:0 0 22px var(--lav),0 0 4px var(--sky)}}
+@keyframes rise{from{opacity:0;filter:blur(8px);transform:translateY(16px)}}
+.calm .ghost,.calm .bat,.calm .fog,.calm .win,.calm #flash,.calm .d.bd,.calm .title{animation:none!important}
+.calm .ghost,.calm .bat{display:none}
+@media(prefers-reduced-motion:reduce){.ghost,.bat,.fog,.win,#flash,.d.bd,.title{animation:none!important}}
+/* ---------- layout ---------- */
+#app{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:16px 12px 110px}
+.title{font:400 clamp(34px,9vw,52px)/1.1 Creepster,Cinzel,serif;text-align:center;color:var(--lav);text-shadow:0 0 14px var(--p2),2px 2px 0 #000;animation:glow 4s infinite;margin:6px 0 2px;letter-spacing:2px}
+.tag{text-align:center;color:var(--sky);font-size:14px;margin-bottom:14px;text-shadow:1px 1px 2px #000}
+.card{position:relative;background:var(--card);border:1px solid rgba(196,181,253,.28);border-radius:22px 22px 8px 8px;padding:14px;margin-bottom:14px;box-shadow:inset 0 0 22px rgba(107,33,168,.35),0 6px 24px rgba(0,0,0,.5)}
+.card::before{content:"🕸️";position:absolute;top:-6px;left:-2px;font-size:26px;opacity:.45;pointer-events:none}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sp{justify-content:space-between}
+.btn{min-height:44px;padding:8px 16px;border-radius:12px;border:1px solid rgba(196,181,253,.45);background:linear-gradient(var(--p2),var(--p));font:600 14px Cinzel,serif;cursor:pointer;text-shadow:0 1px 2px #000}
+.btn:hover,.btn:focus-visible{box-shadow:0 0 14px var(--sky);outline:none}
+.btn.ghostb{background:rgba(20,10,38,.7)}
+.btn.sm{min-height:38px;padding:4px 12px}
+.muted{color:var(--lav);font-size:14px}
+input,select,textarea{width:100%;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid rgba(196,181,253,.4);background:rgba(10,7,18,.85)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--sky)}
+label{display:block;margin:10px 0 4px;color:var(--lav);font-size:14px}
+/* calendar */
+.mh{text-align:center}.mh h2{font-size:22px;color:var(--tx);text-shadow:0 0 10px var(--p2)}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.wd{text-align:center;font:600 12px Cinzel,serif;color:var(--sky);padding:4px 0}
+.d{min-height:52px;border-radius:14px 14px 4px 4px;background:rgba(107,33,168,.2);border:1px solid rgba(196,181,253,.18);font:600 15px Cinzel,serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;padding:4px 0 2px;transition:box-shadow .2s,border-color .2s}
+.d:hover,.d:focus-visible{box-shadow:0 0 14px var(--sky);border-color:var(--sky);outline:none}
+.d.today{box-shadow:0 0 0 2px var(--sky),0 0 20px var(--sky);background:rgba(125,211,252,.18)}
+.d.bd{animation:pulse 2.4s infinite;background:rgba(139,92,246,.35)}
+.d.out{visibility:hidden}
+.ic{font-size:12px;line-height:1.1}
+.item{display:flex;gap:10px;align-items:center;padding:10px;border-radius:12px;background:rgba(107,33,168,.2);margin-top:8px;width:100%;text-align:left;border:1px solid rgba(196,181,253,.15)}
+button.item{cursor:pointer}button.item:hover{border-color:var(--sky)}
+.av{font-size:30px}.grow{flex:1;min-width:0}
+.big{font:700 18px Cinzel,serif}
+.empty{text-align:center;padding:22px 8px;color:var(--lav)}
+/* nav */
+nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,rgba(5,2,10,.95) 30%)}
+nav div{display:flex;width:100%;max-width:720px;gap:6px;background:rgba(20,10,38,.95);border:1px solid rgba(196,181,253,.3);border-radius:18px;padding:5px}
+nav button{flex:1;min-height:52px;border:0;border-radius:13px;background:none;font:600 11px Cinzel,serif;color:var(--lav);cursor:pointer}
+nav button span{display:block;font-size:20px}
+nav button.on{background:rgba(139,92,246,.4);color:#fff;box-shadow:0 0 12px var(--p2)}
+/* modal */
+#mod{position:fixed;inset:0;z-index:50;background:rgba(5,2,10,.78);display:none;align-items:flex-end;justify-content:center;padding:12px}
+#mod.on{display:flex}
+@media(min-width:600px){#mod{align-items:center}}
+.sheet{width:100%;max-width:480px;max-height:88vh;overflow-y:auto;background:#1b0f2f;border:2px solid var(--lav);border-radius:20px;padding:18px;box-shadow:0 0 40px var(--p2);animation:rise .45s ease-out}
+.sheet.scroll{background:#ece2cc;color:#2a1538;border:3px double #6b21a8;font-size:16px}
+.sheet.scroll h3{color:#4a1580}.sheet.scroll .muted{color:#5b3a82}
+.sheet h3{font-size:22px;margin-bottom:6px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chip{font-size:24px;width:44px;height:44px;border-radius:12px;border:1px solid rgba(196,181,253,.4);background:rgba(10,7,18,.8);cursor:pointer}.chip.on{box-shadow:0 0 0 2px var(--sky)}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:70;background:#1b0f2f;border:1px solid var(--sky);padding:10px 16px;border-radius:12px;display:none;max-width:90vw}
+</style>
+</head>
+<body>
+<div id="bg">
+  <div class="moon"></div>
+  <div class="fog" style="bottom:8vh"></div><div class="fog" style="bottom:0;animation-duration:55s"></div>
+  <span class="ghost" style="left:8%;top:40%">👻</span><span class="ghost" style="left:70%;top:58%;animation-delay:-6s">👻</span><span class="ghost" style="left:40%;top:25%;animation-delay:-3s;font-size:30px">👻</span>
+  <svg class="bat" viewBox="0 0 20 8" style="top:14%"><path d="M0 0Q5-6 10 0Q15-6 20 0Q15 3 10 2Q5 3 0 0Z"/></svg>
+  <svg class="bat" viewBox="0 0 20 8" style="top:30%;animation-delay:-8s;width:26px"><path d="M0 0Q5-6 10 0Q15-6 20 0Q15 3 10 2Q5 3 0 0Z"/></svg>
+  <svg class="bat" viewBox="0 0 20 8" style="top:8%;animation-delay:-15s;width:30px"><path d="M0 0Q5-6 10 0Q15-6 20 0Q15 3 10 2Q5 3 0 0Z"/></svg>
+  <svg class="castle" viewBox="0 0 400 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <path fill="#07040d" d="M0 220V172Q80 150 150 166Q200 124 262 150Q330 140 400 160V220Z"/>
+    <g fill="#07040d"><rect x="168" y="84" width="64" height="70"/><rect x="158" y="62" width="18" height="92"/><polygon points="158,62 167,30 176,62"/><rect x="224" y="52" width="18" height="102"/><polygon points="224,52 233,18 242,52"/><rect x="194" y="66" width="12" height="20"/><polygon points="192,66 200,46 208,66"/><rect x="140" y="110" width="20" height="44"/><rect x="242" y="112" width="22" height="42"/></g>
+    <g fill="#c4b5fd"><rect class="win" x="165" y="78" width="4" height="7"/><rect class="win" x="230" y="70" width="4" height="7" style="animation-delay:-1s"/><rect class="win" x="197" y="100" width="6" height="9" style="animation-delay:-2s"/><rect class="win" x="148" y="122" width="4" height="7" style="animation-delay:-.5s"/></g>
+  </svg>
+</div>
+<div class="vig"></div><div id="flash"></div>
+<div id="app"></div>
+<nav><div id="nav"></div></nav>
+<div id="mod"></div><div id="toast"></div>
+
+<script>
+/* ========= HOLIDAY DATA (edit me) =========
+   [name, emoji, date, why celebrated, speciality & traditions, fun fact]
+   date = "MM-DD" every year, or {year:"MM-DD"} for moon-based festivals (may shift by a day). */
+const HOL=[
+["New Year’s Day","🎆","01-01","It marks the first day of the Gregorian calendar year.","People make resolutions, party at midnight and visit temples, churches and family.","The midnight countdown tradition began in 19th-century New York."],
+["Makar Sankranti","🪁","01-14","The sun enters Capricorn and the harvest season begins.","Kite flying, sesame-jaggery sweets, rangoli, and bonfires. In Andhra it is a three-day Sankranti with bhogi mantalu and cattle worship.","One of the few Hindu festivals fixed by the solar calendar, so the date barely moves."],
+["Republic Day","🇮🇳","01-26","India’s Constitution came into force on this day in 1950.","A grand parade on Kartavya Path in Delhi, tableaux from every state, and flag hoisting.","A chief guest from another country is invited every year."],
+["Valentine’s Day","💘","02-14","A day for love, named after the martyr Saint Valentine.","Cards, flowers, chocolates and love notes for sweethearts and friends.","Roughly 250 million roses are grown for this one day."],
+["Maha Shivaratri","🔱","02-15","The great night of Lord Shiva, said to be his wedding night or his cosmic dance.","Devotees fast, stay awake all night, chant “Om Namah Shivaya” and pour milk and water on the Shiva lingam.","The name means “the great night of Shiva”, and it falls on a moonless night."],
+["Holi","🎨","03-04","The festival of colours celebrates the victory of good over evil (Holika and Prahlad) and the arrival of spring.","Throwing coloured powder, water balloons, bonfires on Holika Dahan night, sweets like gujiya and thandai.","Holi colours were once made from flowers such as palash."],
+["Ugadi","🌿","03-19","The new year of Telugu and Kannada people, the day Brahma began creation.","Eating Ugadi pachadi, a mix of six tastes for the joys and sorrows of the year, plus mango leaf toranams and panchanga sravanam.","“Yuga-adi” means the beginning of an age."],
+["Eid al-Fitr","🌙","03-21","It ends Ramadan, the month of fasting, when the new moon is sighted.","Special prayers, new clothes, charity (zakat), family visits, and sheer khurma and biryani.","Moon sighting can shift it by a day across regions."],
+["Labour Day","⚒️","05-01","It honours workers and the labour movement.","Rallies, a holiday from work and tributes to workers.","It traces back to the 1886 Haymarket events in Chicago."],
+["Eid al-Adha","🐑","05-27","It remembers Ibrahim’s devotion and willingness to sacrifice.","Prayers, sharing meat in three parts (family, friends, the poor) and feasts.","Eid al-Adha falls about 70 days after Eid al-Fitr."],
+["Independence Day","🇮🇳","08-15","India became free from British rule in 1947.","Flag hoisting at the Red Fort, the Prime Minister’s speech, patriotic songs and kite flying.","The tricolour was designed by Pingali Venkayya from Andhra Pradesh."],
+["Raksha Bandhan","🧵","08-28","It celebrates the bond between brothers and sisters.","Sisters tie a rakhi on brothers’ wrists, who promise to protect them. Sweets and gifts follow.","Rakhi threads were once exchanged by queens and kings as pledges of protection."],
+["Teachers’ Day","📚","09-05","It marks the birth of Dr. Sarvepalli Radhakrishnan, scholar and former President.","Students thank teachers with cards, flowers and school programmes.","Radhakrishnan was born in Tiruttani, then in Madras Presidency (now Tamil Nadu), close to Andhra’s border."],
+["Ganesh Chaturthi","🐘","09-14","The birthday of Lord Ganesha, remover of obstacles.","Clay idols at homes and pandals, modak sweets, and a grand immersion (visarjan) procession.","In 1893 Lokmanya Tilak made it a public festival to unite people."],
+["Gandhi Jayanti","🕊️","10-02","It honours Mahatma Gandhi’s birth in 1869.","Prayer meetings, cleanliness drives and tributes at Raj Ghat.","The UN also marks it as the International Day of Non-Violence."],
+["Dussehra","🏹","10-20","Lord Rama defeated Ravana, and Goddess Durga defeated Mahishasura.","Ravana effigies are burned, Ramlila plays are staged, and books and tools are worshipped on Ayudha Puja.","The festival comes right after nine nights of Navaratri."],
+["Halloween","🎃","10-31","An old Celtic night when the veil between the living and the dead was thought to be thin.","Costumes, jack-o’-lanterns, trick-or-treating and scary stories.","Pumpkins replaced turnips for carving when Irish immigrants reached America."],
+["Diwali","🪔","11-08","The festival of lights marks Rama’s return to Ayodhya and the victory of light over darkness.","Oil lamps, fireworks, rangoli, Lakshmi puja, sweets and new clothes.","Diwali is also celebrated by Jains, Sikhs and Buddhists in different ways."],
+["Children’s Day","🧒","11-14","It is Jawaharlal Nehru’s birthday, who loved children and was called Chacha Nehru.","Schools hold games and cultural events for kids.","India once marked it on 20 November, until Nehru’s death in 1964."],
+["Christmas","🎄","12-25","Christians celebrate the birth of Jesus Christ.","Midnight mass, a decorated tree, carols, cakes, stars and gifts from Santa.","In India, banana and mango trees are sometimes decorated in place of fir."],
+["New Year’s Eve","🥂","12-31","The last night of the year.","Parties, fireworks, countdowns and wishes for a new beginning.","Times Square’s ball drop has happened almost every year since 1907."]
+];
+/* moon-based dates for 2026–2027 (others stay fixed) */
+const MOVE={"Maha Shivaratri":{2026:"02-15",2027:"03-06"},"Holi":{2026:"03-04",2027:"03-22"},"Ugadi":{2026:"03-19",2027:"04-07"},"Eid al-Fitr":{2026:"03-21",2027:"03-10"},"Eid al-Adha":{2026:"05-27",2027:"05-17"},"Raksha Bandhan":{2026:"08-28",2027:"08-17"},"Ganesh Chaturthi":{2026:"09-14",2027:"09-04"},"Dussehra":{2026:"10-20",2027:"10-09"},"Diwali":{2026:"11-08",2027:"10-29"}};
+const MN=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const SUB=["The Frozen Crypt","Cupid’s Graveyard","The Whispering Spring","The Cursed Bloom","The Ghost Garden","The Midsummer Moan","The Haunted Heatwave","The Restless Dead","The Fog Returns","The Witching Month","The Month of Lost Souls","The Long Dark Night"];
+const AV=["👻","💀","🧛","🧟","🎃","🦇","🕷️","🧙"];
+
+/* ========= helpers & storage ========= */
+const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,"0");
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const mem={};
+function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return k in mem?mem[k]:d}}
+function save(k,v){mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+let B=load("hc_b",[]),S=Object.assign({reduce:false,sound:false},load("hc_s",{}));
+if(!Array.isArray(B))B=[];
+const now=new Date(),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+let V={y:now.getFullYear(),m:now.getMonth()},tab="cal",q="";
+const leap=y=>y%4==0&&(y%100!=0||y%400==0);
+const ord=n=>n+(["th","st","nd","rd"][(n%100>10&&n%100<14)?0:Math.min(n%10,4)>3?0:n%10]||"th");
+const hd=(h,y)=>(MOVE[h[0]]?MOVE[h[0]][y]:h[2]);
+const holsOn=(y,m,d)=>HOL.filter(h=>hd(h,y)===pad(m+1)+"-"+pad(d));
+function bdOn(y,m,d){return B.filter(b=>{const[by,bm,bdy]=b.date.split("-").map(Number);let dd=bdy;if(bm==2&&bdy==29&&!leap(y))dd=28;return bm==m+1&&dd==d&&y>=by})}
+function nextOf(b){const[by,bm,bdy]=b.date.split("-").map(Number);for(const yr of[t0.getFullYear(),t0.getFullYear()+1]){const dd=(bm==2&&bdy==29&&!leap(yr))?28:bdy,dt=new Date(yr,bm-1,dd);if(dt>=t0)return{b,days:Math.round((dt-t0)/864e5),age:yr-by,dt}}return null}
+const upcoming=()=>B.map(nextOf).filter(Boolean).sort((a,b)=>a.days-b.days);
+function when(n){return n.days==0?"TODAY":n.days==1?"tomorrow":"in "+n.days+" days"}
+function toast(m){const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display="none",2800)}
+function copy(txt){try{navigator.clipboard.writeText(txt).then(()=>toast("Copied 🦇"),()=>fb())}catch(e){fb()}function fb(){const a=document.createElement("textarea");a.value=txt;document.body.appendChild(a);a.select();try{document.execCommand("copy");toast("Copied 🦇")}catch(e){toast("Select and copy the text by hand")}a.remove()}}
+function modal(h,cls){$("#mod").innerHTML='<div class="sheet '+(cls||"")+'" role="dialog" aria-modal="true">'+h+"</div>";$("#mod").classList.add("on")}
+function closeM(){$("#mod").classList.remove("on");$("#mod").innerHTML=""}
+$("#mod").addEventListener("click",e=>{if(e.target.id=="mod")closeM()});
+document.addEventListener("keydown",e=>{if(e.key=="Escape")closeM()});
+function wish(b,age,i){const n=esc(b.name);const W=[`Happy Birthday, ${b.name}! 🎂 May your ${ord(age)} year be full of magic, mystery and cake. 🦇`,`Another year older, ${b.name}, and still the brightest light in the dark! 🕯️ Happy ${ord(age)} birthday! 👻`,`Rise and shine, ${b.name}! 💀 Wishing you a spooky-good ${ord(age)} birthday and a year of sweet surprises.`];return W[i%3]}
+
+/* ========= views ========= */
+function nextCard(){const u=upcoming()[0];if(!u)return'<div class="card empty">🕯️ No souls added yet…<br>Add your first friend’s birthday and I will never forget it.</div>';return`<div class="card"><div class="muted">Next birthday</div><div class="row sp"><div class="row"><span class="av">${esc(u.b.emoji||"👻")}</span><div><div class="big">${esc(u.b.name)}</div><div class="muted">turns ${u.age} · ${u.dt.getDate()} ${MN[u.dt.getMonth()]}</div></div></div><div class="big" style="color:var(--sky);text-align:right">${u.days==0?"Today! 🎉":u.days+"<br><span class='muted'>days left</span>"}</div></div></div>`}
+function calView(){const{y,m}=V,first=new Date(y,m,1).getDay(),dim=new Date(y,m+1,0).getDate();let cells="";for(let i=0;i<first;i++)cells+='<div class="d out"></div>';
+for(let d=1;d<=dim;d++){const b=bdOn(y,m,d),h=holsOn(y,m,d),td=(y==now.getFullYear()&&m==now.getMonth()&&d==now.getDate());cells+=`<button class="d${td?" today":""}${b.length?" bd":""}" onclick="dayM(${d})" aria-label="${d} ${MN[m]}${b.length?", birthday":""}${h.length?", holiday":""}">${d}<span class="ic">${b.length?"🎂":""}${h.length?"🕯️":""}</span></button>`}
+const mh=HOL.map(h=>({h,d:hd(h,y)})).filter(x=>x.d&&x.d.slice(0,2)==pad(m+1)).sort((a,b)=>a.d.localeCompare(b.d));
+return nextCard()+`<div class="card"><div class="row sp" style="margin-bottom:8px"><button class="btn sm" onclick="go(-1)" aria-label="Previous month">◀</button><div class="mh"><h2>${MN[m]} ${y}</h2><div class="muted">${SUB[m]}</div></div><button class="btn sm" onclick="go(1)" aria-label="Next month">▶</button></div>
+<div class="row" style="margin-bottom:10px"><button class="btn sm" onclick="V={y:now.getFullYear(),m:now.getMonth()};R()">Today</button><select aria-label="Month" style="flex:1;min-width:110px" onchange="V.m=+this.value;R()">${MN.map((n,i)=>`<option value="${i}"${i==m?" selected":""}>${n}</option>`).join("")}</select><input aria-label="Year" type="number" min="1900" max="2100" value="${y}" style="width:92px" onchange="V.y=Math.min(2100,Math.max(1900,+this.value||V.y));R()"></div>
+<div class="grid">${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(w=>`<div class="wd">${w}</div>`).join("")}${cells}</div></div>
+<div class="card"><h3>Holidays this month</h3>${mh.length?mh.map(x=>`<button class="item" onclick="holM(${HOL.indexOf(x.h)},${y})"><span class="av">${x.h[1]}</span><span class="grow"><b>${x.h[0]}</b><br><span class="muted">${+x.d.slice(3)} ${MN[m]}</span></span></button>`).join(""):'<div class="empty">No festivals haunt this month 🕸️</div>'}</div>`}
+function bdList(){const L=upcoming().filter(n=>n.b.name.toLowerCase().includes(q.toLowerCase()));if(!B.length)return'<div class="empty">🕯️ No souls added yet…<br>Add your first friend.</div>';if(!L.length)return'<div class="empty">The spirits found nobody by that name 👻</div>';
+return L.map(n=>`<div class="item"><span class="av">${esc(n.b.emoji||"👻")}</span><button class="grow" style="background:none;border:0;text-align:left;cursor:pointer;padding:0" onclick="bdM('${n.b.id}')"><b>${esc(n.b.name)}</b><br><span class="muted">${n.dt.getDate()} ${MN[n.dt.getMonth()]} · turns ${n.age} · ${when(n)}</span></button><button class="btn sm ghostb" onclick="openBirthdayForm('${n.b.id}')" aria-label="Edit ${esc(n.b.name)}">✏️</button><button class="btn sm ghostb" onclick="del('${n.b.id}')" aria-label="Delete ${esc(n.b.name)}">💀</button></div>`).join("")}
+function bdView(){return`<div class="card"><div class="row sp"><h3>Friends’ birthdays</h3><button class="btn" onclick="openBirthdayForm()">＋ Add birthday</button></div><label for="sq">Search the spirits</label><input id="sq" type="search" placeholder="Type a name…" value="${esc(q)}" oninput="q=this.value;$('#bl').innerHTML=bdList()"><div id="bl">${bdList()}</div></div>`}
+function holView(){const y=V.y;return`<div class="card"><div class="row sp"><h3>Festivals of ${y}</h3><span class="row"><button class="btn sm" onclick="V.y--;R()">◀</button><button class="btn sm" onclick="V.y++;R()">▶</button></span></div>${HOL.map((h,i)=>({h,i,d:hd(h,y)})).filter(x=>x.d).sort((a,b)=>a.d.localeCompare(b.d)).map(x=>`<button class="item" onclick="holM(${x.i},${y})"><span class="av">${x.h[1]}</span><span class="grow"><b>${x.h[0]}</b><br><span class="muted">${+x.d.slice(3)} ${MN[+x.d.slice(0,2)-1]}</span></span></button>`).join("")}<p class="muted">Moon-based festival dates are listed for 2026–2027 only and can shift by a day.</p></div>`}
+function setView(){return`<div class="card"><h3>Settings</h3>
+<label class="row" style="color:var(--tx)"><input type="checkbox" style="width:24px;min-height:24px" ${S.reduce?"checked":""} onchange="S.reduce=this.checked;save('hc_s',S);fx()"> Reduce effects (calmer, faster)</label>
+<label class="row" style="color:var(--tx)"><input type="checkbox" style="width:24px;min-height:24px" ${S.sound?"checked":""} onchange="snd(this.checked)"> Ambient wind sound</label>
+<h3 style="margin-top:14px">Reminders</h3><p class="muted">Notifications only fire while this page is open. When you open the app, you always get a popup for birthdays within 7 days.</p><button class="btn" onclick="notif()">Allow notifications</button>
+<h3 style="margin-top:14px">Backup</h3><p class="muted">Browser storage stays on this device. Copy your backup now and then.</p><div class="row"><button class="btn" onclick="expM()">Export</button><button class="btn ghostb" onclick="impM()">Import</button></div></div>`}
+function R(){const v={cal:calView,bd:bdView,hol:holView,set:setView}[tab]();$("#app").innerHTML='<h1 class="title">Haunted Calendar</h1><div class="tag">Where every day has a story, and every friend a grave date 🦇</div>'+v;
+$("#nav").innerHTML=[["cal","📅","Calendar"],["bd","🎂","Birthdays"],["hol","🕯️","Holidays"],["set","⚙️","Settings"]].map(t=>`<button class="${tab==t[0]?"on":""}" onclick="tab='${t[0]}';R();scrollTo(0,0)"><span>${t[1]}</span>${t[2]}</button>`).join("")}
+function go(n){V.m+=n;if(V.m<0){V.m=11;V.y--}if(V.m>11){V.m=0;V.y++}R()}
+
+/* ========= modals ========= */
+function holM(i,y){const h=HOL[i],d=hd(h,y);modal(`<div style="font-size:46px;text-align:center">${h[1]}</div><h3 style="text-align:center">${h[0]}</h3><p class="muted" style="text-align:center">${d?+d.slice(3)+" "+MN[+d.slice(0,2)-1]+" "+y:""}</p><p><b>Why it is celebrated</b><br>${h[3]}</p><p><b>Speciality and traditions</b><br>${h[4]}</p><p><b>👁️ Fun fact</b><br>${h[5]}</p><button class="btn" onclick="closeM()">Close the scroll</button>`,"scroll")}
+function dayM(d){const{y,m}=V,H=holsOn(y,m,d),Bs=bdOn(y,m,d),ds=y+"-"+pad(m+1)+"-"+pad(d);modal(`<h3>${d} ${MN[m]} ${y}</h3>${H.map(h=>`<button class="item" onclick="holM(${HOL.indexOf(h)},${y})"><span class="av">${h[1]}</span><b>${h[0]}</b></button>`).join("")}${Bs.map(b=>`<button class="item" onclick="bdM('${b.id}')"><span class="av">${esc(b.emoji||"👻")}</span><span><b>${esc(b.name)}</b><br><span class="muted">turns ${y-+b.date.slice(0,4)} today 🎂</span></span></button>`).join("")}${!H.length&&!Bs.length?'<p class="muted">A quiet night. Nothing lurks here… yet.</p>':""}<div class="row" style="margin-top:14px"><button class="btn" onclick="openBirthdayForm(null,'${ds}')">＋ Birthday on this day</button><button class="btn ghostb" onclick="closeM()">Close</button></div>`)}
+function bdM(id){const b=B.find(x=>x.id==id);if(!b)return;const n=nextOf(b),age=n?n.age:0;const w=wish(b,age,b.name.length);modal(`<div style="font-size:46px;text-align:center">${esc(b.emoji||"👻")}</div><h3 style="text-align:center">${esc(b.name)}</h3><p class="muted" style="text-align:center">Turning ${age} · ${n?n.dt.getDate()+" "+MN[n.dt.getMonth()]+" ("+when(n)+")":""}</p>${b.gift?`<p>🎁 <b>Gift idea:</b> ${esc(b.gift)}</p>`:""}${b.note?`<p>📜 ${esc(b.note)}</p>`:""}<label>Ready-made wish</label><textarea id="wt" rows="3">${esc(w)}</textarea><div class="row" style="margin-top:12px"><button class="btn" onclick="copy($('#wt').value)">Copy wish</button><button class="btn ghostb" onclick="openBirthdayForm('${b.id}')">Edit</button><button class="btn ghostb" onclick="closeM()">Close</button></div>`)}
+function openBirthdayForm(id,pre){const b=id?B.find(x=>x.id==id):null,e=(b&&b.emoji)||"👻";modal(`<h3>${b?"Edit friend":"Add a friend"}</h3><label for="fn">Name</label><input id="fn" value="${esc(b?b.name:"")}" maxlength="40"><label for="fd">Birthday</label><input id="fd" type="date" value="${b?b.date:(pre||"")}"><label>Avatar</label><div class="chips" id="fc">${AV.map(a=>`<button type="button" class="chip${a==e?" on":""}" onclick="pickE('${a}')">${a}</button>`).join("")}</div><input id="fe" type="hidden" value="${e}"><label for="fo">Note (optional)</label><input id="fo" value="${esc(b?b.note:"")}" maxlength="120"><label for="fg">Gift idea (optional)</label><input id="fg" value="${esc(b?b.gift:"")}" maxlength="120"><p id="fer" class="muted" style="color:#fda4af"></p><div class="row" style="margin-top:10px"><button class="btn" onclick="saveF('${id||""}')">Save</button><button class="btn ghostb" onclick="closeM()">Cancel</button></div>`)}
+function pickE(a){$("#fe").value=a;document.querySelectorAll("#fc .chip").forEach(c=>c.classList.toggle("on",c.textContent==a))}
+function saveF(id){
+  const nameEl=$("#fn"), dateEl=$("#fd"), errorEl=$("#fer");
+  const n=nameEl ? nameEl.value.trim() : "";
+  const d=dateEl ? dateEl.value : "";
+  if(!n){ errorEl.textContent="Please enter your friend’s name."; if(nameEl) nameEl.focus(); return; }
+  if(!d || !/^\d{4}-\d{2}-\d{2}$/.test(d)){ errorEl.textContent="Please choose a valid birthday."; if(dateEl) dateEl.focus(); return; }
+  const [year,month,day]=d.split("-").map(Number);
+  const check=new Date(year,month-1,day);
+  if(check.getFullYear()!==year || check.getMonth()!==month-1 || check.getDate()!==day){ errorEl.textContent="That date is not valid."; if(dateEl) dateEl.focus(); return; }
+  const o={id:id || "b"+Date.now().toString(36),name:n,date:d,emoji:$("#fe").value || "👻",note:$("#fo").value.trim(),gift:$("#fg").value.trim()};
+  if(id){ const index=B.findIndex(x=>x.id===id); if(index>=0) B[index]=o; else B.push(o); } else { B.push(o); }
+  save("hc_b",B); closeM(); R(); toast("Birthday added successfully 🎂");
+}
+
+function del(id){const b=B.find(x=>x.id==id);if(!b)return;modal(`<h3>Banish this friend? 💀</h3><p>${esc(b.name)}’s birthday will be removed from the calendar.</p><div class="row"><button class="btn" onclick="B=B.filter(x=>x.id!='${id}');save('hc_b',B);closeM();R()">Banish</button><button class="btn ghostb" onclick="closeM()">Keep</button></div>`)}
+function expM(){modal(`<h3>Export backup</h3><p class="muted">Copy this text and keep it somewhere safe (notes, email to yourself).</p><textarea id="ex" rows="8" readonly>${esc(JSON.stringify(B))}</textarea><div class="row" style="margin-top:10px"><button class="btn" onclick="copy($('#ex').value)">Copy</button><button class="btn ghostb" onclick="closeM()">Close</button></div>`)}
+function impM(){modal(`<h3>Import backup</h3><p class="muted">Paste your backup text or choose a .json file.</p><textarea id="im" rows="6"></textarea><input type="file" accept=".json,application/json" style="margin-top:8px" onchange="const f=this.files[0];if(f){const r=new FileReader();r.onload=()=>$('#im').value=r.result;r.readAsText(f)}"><p id="ier" class="muted" style="color:#fda4af"></p><div class="row" style="margin-top:10px"><button class="btn" onclick="doImp()">Raise them</button><button class="btn ghostb" onclick="closeM()">Cancel</button></div>`)}
+function doImp(){try{const a=JSON.parse($("#im").value);if(!Array.isArray(a))throw 0;let c=0;a.forEach(o=>{if(o&&o.name&&/^\d{4}-\d{2}-\d{2}$/.test(o.date)&&!B.some(x=>x.name==o.name&&x.date==o.date)){B.push({id:"b"+Date.now().toString(36)+c,name:String(o.name).slice(0,40),date:o.date,emoji:o.emoji||"👻",note:String(o.note||"").slice(0,120),gift:String(o.gift||"").slice(0,120)});c++}});save("hc_b",B);closeM();R();toast(c+" souls restored")}catch(e){$("#ier").textContent="That text isn’t a valid backup."}}
+
+/* ========= reminders, effects, sound ========= */
+function remind(){const u=upcoming().filter(n=>n.days<=7);if(!u.length)return;modal(`<h3>👻 The spirits whisper…</h3>${u.map(n=>`<div class="item"><span class="av">${esc(n.b.emoji||"👻")}</span><span>${n.days==0?`🎉 <b>${esc(n.b.name)}</b>’s birthday is TODAY. They have risen from the grave!`:n.days==1?`<b>${esc(n.b.name)}</b>’s birthday rises from the grave tomorrow…`:`<b>${esc(n.b.name)}</b>’s birthday rises from the grave in ${n.days} days…`}</span></div>`).join("")}<button class="btn" style="margin-top:14px" onclick="closeM()">Heed the warning</button>`);try{if("Notification" in window&&Notification.permission=="granted")new Notification("Haunted Calendar",{body:u.map(n=>n.b.name+" "+when(n)).join(", ")})}catch(e){}}
+function notif(){try{if(!("Notification" in window)){toast("This browser can’t show notifications");return}Notification.requestPermission().then(p=>toast(p=="granted"?"Notifications allowed while the app is open":"Notifications stay off"))}catch(e){toast("Notifications are unavailable here")}}
+function fx(){document.body.classList.toggle("calm",!!S.reduce)}
+let AC=null;
+function snd(on){S.sound=on;save("hc_s",S);try{if(on){AC=new(window.AudioContext||window.webkitAudioContext)();const buf=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),d=buf.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){l=(l+.02*(Math.random()*2-1))/1.02;d[i]=l*3.5}const n=AC.createBufferSource();n.buffer=buf;n.loop=true;const f=AC.createBiquadFilter();f.type="lowpass";f.frequency.value=380;const g=AC.createGain();g.gain.value=.5;const lfo=AC.createOscillator(),lg=AC.createGain();lfo.frequency.value=.12;lg.gain.value=.25;lfo.connect(lg);lg.connect(g.gain);lfo.start();const o=AC.createOscillator(),og=AC.createGain();o.frequency.value=55;og.gain.value=.05;o.connect(og);og.connect(AC.destination);o.start();n.connect(f);f.connect(g);g.connect(AC.destination);n.start()}else if(AC){AC.close();AC=null}}catch(e){toast("Sound isn’t available here")}}
+function bolt(){if(!S.reduce&&!matchMedia("(prefers-reduced-motion: reduce)").matches){const f=$("#flash");f.classList.remove("go");void f.offsetWidth;f.classList.add("go")}setTimeout(bolt,25000+Math.random()*35000)}
+
+S.sound=false;fx();R();setTimeout(remind,700);setTimeout(bolt,15000);
+</script>
+</body>
+</html>
